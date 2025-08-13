@@ -1,3 +1,4 @@
+"use client";
 // UI カードコンポーネントをインポート（枠付きのボックス）
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 

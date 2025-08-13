@@ -1,9 +1,13 @@
-import { getPost } from "@/lib/post";
 import { notFound } from "next/navigation";
+import { getPost } from "@/lib/post";
 import Image from "next/image";
 import { format } from "date-fns";
 import { ja } from "date-fns/locale";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import rehypeHighlight from "rehype-highlight";
+import "highlight.js/styles/github.css"; // コードハイライト用のスタイル
 
 type Params = {
   params: Promise<{ id: string }>;
@@ -12,9 +16,11 @@ type Params = {
 export default async function PostPage({ params }: Params) {
   const { id } = await params;
   const post = await getPost(id);
+
   if (!post) {
     notFound();
   }
+
   return (
     <div className="container mx-auto px-4 py-8">
       <Card className="max-w-3xl mx-auto">
@@ -41,7 +47,18 @@ export default async function PostPage({ params }: Params) {
           </div>
           <CardTitle className="text-3xl font-bold">{post.title}</CardTitle>
         </CardHeader>
-        <CardContent>{post.content}</CardContent>
+        <CardContent>
+          <div className="prose max-w-none">
+            <ReactMarkdown
+              remarkPlugins={[remarkGfm]}
+              rehypePlugins={[rehypeHighlight]}
+              skipHtml={false} // HTMLスキップを無効化
+              unwrapDisallowed={true} // Markdownの改行を解釈
+            >
+              {post.content}
+            </ReactMarkdown>
+          </div>
+        </CardContent>
       </Card>
     </div>
   );
